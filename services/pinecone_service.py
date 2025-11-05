@@ -26,40 +26,130 @@ llm = ChatMistralAI(
 pc=Pinecone(api_key=os.getenv('PINECONE_API_KEY'), environment=os.getenv('PINECONE_ENV'))
 
 class PineconeService:  
-    
-    @handleExceptions
-    async def vectorize_documents_main(self,namespace_id: str):
-            in_process_dir: str = os.path.join(constants.UPLOAD_DIR, namespace_id, constants.PRIMARY_FOLDER)
-    
-            documents = dict()
-            documents[namespace_id] = list()
 
-            for file in os.listdir(in_process_dir):
-                if os.path.isdir(file):
-                    print(f"Skipping {file}")
+    @handleExceptions
+    async def vectorize_documents_main(self, namespace_id: str):
+        import traceback
+        print("=" * 70)
+        print(f"[INFO] Starting vectorization for namespace: {namespace_id}")
+        in_process_dir: str = os.path.join(constants.UPLOAD_DIR, namespace_id, constants.PRIMARY_FOLDER)
+        print(f"[INFO] Upload folder path: {in_process_dir}")
+
+        if not os.path.exists(in_process_dir):
+            print(f"[ERROR] Directory not found: {in_process_dir}")
+            return {"error": "Upload directory not found"}
+
+        documents = {namespace_id: []}
+        
+        for file in os.listdir(in_process_dir):
+            file_path: str = os.path.join(in_process_dir, file)
+            if os.path.isdir(file_path):
+                print(f"[SKIP] Skipping subdirectory: {file}")
+                continue
+
+            file_ext = file.split('.')[-1].lower()
+            print(f"[INFO] Processing file: {file} (type: {file_ext})")
+
+            try:
+                if file_ext == 'txt':
+                    docs = parse_text(file_path)
+                elif file_ext == 'pdf':
+                    docs = parse_pdf(file_path)
+                else:
+                    print(f"[WARN] Unsupported file type: {file_ext}. Skipping.")
                     continue
 
-                if not os.path.isdir(file):
-                    file_path: str = os.path.join(in_process_dir, file)
-                    print(f"Processing file: {file}")
-                    file_ext = file.split('.')[-1]
-                    if file_ext == 'txt':
-                        documents[namespace_id].extend(parse_text(file_path))
-                    elif file_ext == 'pdf':
-                        documents[namespace_id].extend(parse_pdf(file_path))
+                print(f"[DEBUG] Parsed {len(docs)} text chunks from {file}")
+                documents[namespace_id].extend(docs)
 
-                    os.remove(file_path)
+                os.remove(file_path)
+                print(f"[INFO] Removed file after processing: {file_path}")
 
-            pinecone_namespace = namespace_id
+            except Exception as e:
+                print(f"[ERROR] Failed to parse {file}: {str(e)}")
+                traceback.print_exc()
 
-            for key, val in documents.items(): 
-                vectorstore_from_docs_faq = PineconeVectorStore.from_documents(
-                    documents[key],
-                    index_name=os.getenv('PINECONE_INDEX'),
-                    embedding=embed_model,
-                    namespace=pinecone_namespace
-                )
-            return {"message":"File uploaded successful !"}
+        if not documents[namespace_id]:
+            print("[WARN] No text extracted from any document. Nothing to embed.")
+            return {"message": "No valid text found in uploaded documents."}
+
+        try:
+            test_vector = embed_model.embed_query("hello world")
+            print(f"[DEBUG] Embedding model test successful. Vector dimension = {len(test_vector)}")
+        except Exception as e:
+            print(f"[ERROR] Embedding model failed: {e}")
+            traceback.print_exc()
+            return {"error": "Embedding model not working properly"}
+
+        try:
+            index_name = os.getenv('PINECONE_INDEX')
+            print(f"[INFO] Checking Pinecone index: {index_name}")
+            existing_indexes = [idx.name for idx in pc.list_indexes()]
+            print(f"[DEBUG] Existing indexes: {existing_indexes}")
+            if index_name not in existing_indexes:
+                print(f"[WARN] Index '{index_name}' not found. Creating new index...")
+                pc.create_index(name=index_name, dimension=len(test_vector), metric="cosine")
+        except Exception as e:
+            print(f"[ERROR] Failed to connect or create Pinecone index: {e}")
+            traceback.print_exc()
+            return {"error": "Pinecone index connection failed"}
+        try:
+            print(f"[INFO] Uploading embeddings to Pinecone namespace: {namespace_id}")
+            vectorstore = PineconeVectorStore.from_documents(
+                documents[namespace_id],
+                index_name=index_name,
+                embedding=embed_model,
+                namespace=namespace_id
+            )
+            print("[SUCCESS] Embeddings uploaded successfully to Pinecone!")
+        except Exception as e:
+            print(f"[ERROR] Pinecone upload failed: {e}")
+            traceback.print_exc()
+            return {"error": "Failed to upload vectors to Pinecone"}
+        try:
+            index = pc.Index(index_name)
+            stats = index.describe_index_stats()
+            count = stats.get("namespaces", {}).get(namespace_id, {}).get("vector_count", 0)
+            print(f"[INFO] Namespace '{namespace_id}' now contains {count} vectors in Pinecone.")
+        except Exception as e:
+            print(f"[WARN] Could not fetch Pinecone stats: {e}")
+
+        print("=" * 70)
+        return {"message": "File uploaded and embedded successfully!"}
+    
+    # @handleExceptions
+    # async def vectorize_documents_main(self,namespace_id: str):
+    #         in_process_dir: str = os.path.join(constants.UPLOAD_DIR, namespace_id, constants.PRIMARY_FOLDER)
+    
+    #         documents = dict()
+    #         documents[namespace_id] = list()
+
+    #         for file in os.listdir(in_process_dir):
+    #             if os.path.isdir(file):
+    #                 print(f"Skipping {file}")
+    #                 continue
+
+    #             if not os.path.isdir(file):
+    #                 file_path: str = os.path.join(in_process_dir, file)
+    #                 print(f"Processing file: {file}")
+    #                 file_ext = file.split('.')[-1]
+    #                 if file_ext == 'txt':
+    #                     documents[namespace_id].extend(parse_text(file_path))
+    #                 elif file_ext == 'pdf':
+    #                     documents[namespace_id].extend(parse_pdf(file_path))
+
+    #                 os.remove(file_path)
+
+    #         pinecone_namespace = namespace_id
+
+    #         for key, val in documents.items(): 
+    #             vectorstore_from_docs_faq = PineconeVectorStore.from_documents(
+    #                 documents[key],
+    #                 index_name=os.getenv('PINECONE_INDEX'),
+    #                 embedding=embed_model,
+    #                 namespace=pinecone_namespace
+    #             )
+    #         return {"message":"File uploaded successful !"}
 
     @handleExceptions
     async def delete_vectorized_docs(self, namespace_id: str, key: str, values: list[str]):
