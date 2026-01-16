@@ -58,5 +58,14 @@ class KnowledgeBotFiles(Document):
     size = IntField(required=True)  
     createdAt = DateTimeField(default=datetime.utcnow)
 
+class ChatConversation(Document):
+    meta = {'collection': 'chatConversations'}
+    user_id = ReferenceField(User, required=True)
+    chatbot_id = ReferenceField(KnowledgeBot, required=True)
+    namespace_id = StringField(required=True)
+    question = StringField(required=True)
+    ai_response = StringField(required=True)
+    created_at = DateTimeField(default=datetime.utcnow)
+
    
         
