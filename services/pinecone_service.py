@@ -7,7 +7,7 @@ from pinecone import Pinecone
 load_dotenv()
 from langchain_pinecone import PineconeVectorStore
 from langchain_core.output_parsers import StrOutputParser
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_mistralai import ChatMistralAI, MistralAIEmbeddings
 
 

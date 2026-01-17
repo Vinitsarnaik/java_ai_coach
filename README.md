@@ -25,6 +25,9 @@ python3 --version
 
    - For Windows (PowerShell) :-
     venv\Scripts\Activate.ps1 
+    .\.venv\Scripts\Activate.ps1(for .venv)
+
+
 
 
 ### ** 4 Install Project Dependencies  
