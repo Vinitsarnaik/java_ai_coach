@@ -83,3 +83,4 @@ BackendApp -->|"init DB"| MongoDB
 BackendApp -->|"load env"| Environment
 ChatPage -->|"chat interaction"| ChatBotService
 ChatBotService -->|"store chats"| MongoDB
+
