@@ -16,7 +16,11 @@ class UserQueries:
         existing = User.objects(email=user.email).first()
         if existing:
              return error('User already exist')
-        userData = User(**user.dict())      
+        user_dict = user.dict()
+        # Convert phone_number from string to int for database
+        if 'phone_number' in user_dict and isinstance(user_dict['phone_number'], str):
+            user_dict['phone_number'] = int(user_dict['phone_number'])
+        userData = User(**user_dict)      
         userData.save()
         return success("User registered successfully!")
 

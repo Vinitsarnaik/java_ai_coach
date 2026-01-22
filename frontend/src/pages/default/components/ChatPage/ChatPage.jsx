@@ -295,6 +295,19 @@ const ChatPage = () => {
     recognition.onerror = (e) => {
       console.error("Speech recognition error:", e);
       setIsListening(false);
+      
+      // Provide user-friendly error messages
+      if (e.error === 'not-allowed') {
+        toast.error("Microphone permission denied. Please allow microphone access in your browser settings.");
+      } else if (e.error === 'no-speech') {
+        toast.warning("No speech detected. Please try again.");
+      } else if (e.error === 'audio-capture') {
+        toast.error("No microphone found. Please check your microphone connection.");
+      } else if (e.error === 'network') {
+        toast.error("Network error. Please check your internet connection.");
+      } else {
+        toast.error("Speech recognition error. Please try again.");
+      }
     };
 
     let transcriptText = "";
@@ -966,15 +979,30 @@ const ChatPage = () => {
           <button
             type="button"
             className={`mic-btn ${isListening ? "listening" : ""}`}
-            onClick={() => {
+            onClick={async () => {
               if (!recognitionRef.current) {
-                alert("Speech recognition not supported");
+                toast.error("Speech recognition not supported in this browser");
                 return;
               }
 
-              isListening
-                ? recognitionRef.current.stop()
-                : recognitionRef.current.start();
+              if (isListening) {
+                recognitionRef.current.stop();
+              } else {
+                // Request microphone permission before starting
+                try {
+                  await navigator.mediaDevices.getUserMedia({ audio: true });
+                  recognitionRef.current.start();
+                } catch (err) {
+                  if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    toast.error("Microphone permission denied. Please allow microphone access in your browser settings.");
+                  } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    toast.error("No microphone found. Please check your microphone connection.");
+                  } else {
+                    toast.error("Could not access microphone. Please check your browser settings.");
+                  }
+                  console.error("Microphone access error:", err);
+                }
+              }
             }}
               title={isListening ? "Stop listening" : "Start voice input"}
           >

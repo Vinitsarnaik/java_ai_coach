@@ -156,7 +156,7 @@ class PineconeService:
                 Encourage the user to ask something about Java.
 
                 Example:
-                "Hey 👋 I’m Java AI Coach, your personal Java programming assistant.
+                "Hey 👋 I'm Java AI Coach, your personal Java programming assistant.
                 What would you like to learn today about Java?"
                 """
                 prompt = ChatPromptTemplate.from_template(greeting_template).format()
@@ -164,6 +164,80 @@ class PineconeService:
 
                 for chunk in chain.stream(prompt):
                     yield chunk
+                return
+
+        # ------------------ JAVA-RELATED QUESTION VALIDATION ------------------
+        java_keywords = [
+            "java", "jvm", "jdk", "jre", "spring", "hibernate", "maven", "gradle",
+            "servlet", "jsp", "jpa", "jdbc", "collections", "arraylist", "hashmap",
+            "multithreading", "thread", "synchronized", "exception", "try-catch",
+            "inheritance", "polymorphism", "encapsulation", "abstraction", "interface",
+            "abstract", "class", "object", "method", "constructor", "package", "import",
+            "annotation", "lambda", "stream", "optional", "generics", "reflection"
+        ]
+        
+        other_language_keywords = [
+            "python", "javascript", "typescript", "react", "angular", "vue", "node.js", "nodejs",
+            "c++", "c#", ".net", "php", "ruby", "go", "rust", "swift", "kotlin",
+            "django", "flask", "express", "laravel", "rails", "asp.net", "html", "css",
+            "sql", "mysql", "postgresql", "mongodb", "redis", "blockchain", "bitcoin",
+            "ethereum", "cryptocurrency", "solidity", "web3", "smart contract", "defi",
+            "nft", "crypto", "solidity", "truffle", "hardhat", "metamask"
+        ]
+        
+        question_lower = normalized_question
+        
+        # Check if question contains other programming language keywords (excluding general terms)
+        contains_other_language = any(keyword in question_lower for keyword in other_language_keywords)
+        
+        # Check if question contains Java keywords or is clearly Java-related
+        contains_java_keyword = any(keyword in question_lower for keyword in java_keywords)
+        
+        # If question explicitly mentions other languages/frameworks/blockchain but not Java, it's not Java-related
+        if contains_other_language and not contains_java_keyword:
+            response_message = "the question is not java related"
+            for char in response_message:
+                yield char
+            return
+        
+        # STRICT VALIDATION: For ALL questions that don't explicitly mention Java keywords,
+        # use LLM to validate if it's Java-related. This catches edge cases like blockchain, 
+        # Python questions, and other non-Java topics.
+        if not contains_java_keyword:
+            # Use LLM to strictly validate if question is Java-related
+            validation_prompt = f"""You are a strict validator. Analyze this question and determine if it is SPECIFICALLY about Java programming language.
+
+Question: "{question}"
+
+Rules:
+- If the question is about Python, JavaScript, blockchain, cryptocurrency, or any other programming language/topic, answer "no"
+- If the question is about general programming concepts that could apply to any language (without Java context), answer "no"
+- ONLY answer "yes" if the question is specifically about Java programming language, Java frameworks, Java libraries, or Java concepts
+- Answer ONLY with "yes" or "no" - no explanation needed."""
+            
+            try:
+                validation_chain = llm | StrOutputParser()
+                validation_response = ""
+                for chunk in validation_chain.stream(validation_prompt):
+                    validation_response += chunk
+                    # Stop early once we have enough to determine yes/no
+                    if len(validation_response) > 20:
+                        break
+                
+                validation_response = validation_response.strip().lower()
+                # Check if response indicates it's NOT Java-related
+                # Be strict - if it doesn't clearly say "yes", reject it
+                if "yes" not in validation_response[:10] or "no" in validation_response[:10]:
+                    response_message = "the question is not java related"
+                    for char in response_message:
+                        yield char
+                    return
+            except Exception as e:
+                # If validation fails, reject to be safe (better to block than to answer non-Java questions)
+                print(f"Validation check failed: {e}")
+                response_message = "the question is not java related"
+                for char in response_message:
+                    yield char
                 return
 
         template = """Act as a professional Java programming tutor and coach. You have comprehensive knowledge of Java programming and can help with learning, planning, preparation, and all Java-related queries.
@@ -293,9 +367,8 @@ class PineconeService:
 
                     3. **Non-Java Query Handling:**
 
-                    - If the question is NOT related to Java programming (e.g., Python, JavaScript, general programming concepts not Java-specific, non-programming topics):
-                      Respond with: "I'm Java AI Coach, and I specialize in Java programming. Please ask questions related to Java, and I'll be happy to help you learn!"
-                    - Do NOT answer non-Java questions
+                    - ALL questions reaching this point have been validated as Java-related
+                    - Focus on providing comprehensive Java programming answers
                     - Do NOT repeat previous responses
 
                     4. **Chat History Handling:**
