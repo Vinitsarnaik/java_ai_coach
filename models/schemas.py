@@ -26,7 +26,6 @@ class User(Document):
             # Check if the password is already hashed to avoid rehashing
             if not document.password.startswith("$2b$"):
                 document.password = bcrypt.hashpw(document.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-            print(f"Pre-save: Password encrypted for {document.email}")
 
         # Method to compare a plain-text password with the hashed password
         def check_password(self, plain_password: str) -> bool:

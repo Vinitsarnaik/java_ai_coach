@@ -56,36 +56,26 @@ class JwtMiddleware(BaseHTTPMiddleware):
         self.exempt_routes = exempt_routes or [] 
 
     async def dispatch(self, request, call_next):
-        
-        print(f"Request path: {request.url.path}")
-        print(f"Request method: {request.method}")
-        
         if request.method == "OPTIONS":
             return await call_next(request)
         if request.url.path in self.exempt_routes:
             return await call_next(request)
             
         auth_header = request.headers.get("authorization") 
-        print(f"Auth header: {auth_header}")
         
         if not auth_header:
-            print("No authorization header found")
             return JSONResponse(
                 content={"message": "Authorization token is missing"},
                 status_code=status.HTTP_401_UNAUTHORIZED,
             )
         
         token = auth_header.split(" ")[1] if auth_header.startswith("Bearer ") else auth_header
-        print(f"Token extracted: {token}")
         
         decoded_token = JwtHandler.decode(token)
-        print(f"Decoded token: {decoded_token}")
         
         if "message" in decoded_token:
-            print(f"Token error: {decoded_token['message']}")
             return JSONResponse(content={"message": decoded_token['message']},
                               status_code=status.HTTP_401_UNAUTHORIZED)
         
-        print(f"Setting user in request state: {decoded_token}")
         request.state.user = decoded_token
         return await call_next(request)

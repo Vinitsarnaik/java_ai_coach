@@ -16,21 +16,20 @@ class UserQueries:
 
     async def register_user(self,user):  
         try:
-            logger.info(f"Attempting to register user: {user.email}")
+            logger.info("Attempting to register user")
             existing = User.objects(email=user.email).first()
             if existing:
-                 logger.warning(f"User already exists: {user.email}")
+                 logger.warning("Registration rejected: user already exists")
                  return error('User already exist')
             
             user_dict = user.dict()
-            logger.info(f"User data to save: {user_dict}")
             
             userData = User(**user_dict)      
             userData.save()
-            logger.info(f"User saved successfully: {userData.email}")
+            logger.info("User registration completed")
             return success("User registered successfully!")
         except Exception as e:
-            logger.error(f"Error in register_user: {str(e)}")
+            logger.error("Error while registering user")
             return error(f"Registration failed: {str(e)}")
 
     async def get_all_users(self):

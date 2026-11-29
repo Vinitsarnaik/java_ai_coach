@@ -16,15 +16,15 @@ logger = logging.getLogger(__name__)
 @router.post("/register")
 async def create(data:UserRegister):
     try:
-        logger.info(f"Registration attempt with data: {data.dict()}")
+        logger.info("Registration attempt")
         result = await userQueries.register_user(data)
         logger.info("Registration successful")
         return result
     except ValidationError as e:
-        logger.error(f"Validation error: {e}")
+        logger.error("Validation error during registration")
         raise HTTPException(status_code=422, detail=f"Validation error: {e}")
     except Exception as e:
-        logger.error(f"Registration error: {e}")
+        logger.error("Registration failed")
         raise HTTPException(status_code=400, detail=f"Registration failed: {e}")
 
 @router.post("/login")
