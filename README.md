@@ -1,34 +1,34 @@
-# JavaAI Coach
+# JavaAI Coach 🚀
 
-## About
+### AI-Powered Java Learning Assistant with Voice Interaction
 
-JavaAI Coach is an AI-driven educational platform for beginners and intermediate learners to explore Java through interactive conversations, structured explanations, code examples, practice questions, interview preparation, and voice interaction. It combines a Java-focused chat assistant with vector search over reference documents uploaded by the user.
+JavaAI Coach is an AI-powered learning platform for beginners and intermediate learners. Ask Java questions, explore code examples, practice with AI-generated questions, prepare for interviews, or ask for a study plan. You can also add PDF study material to a chat space so answers can use relevant document context.
 
-This repository is the standalone portfolio copy of a collaborative final-year project. The original collaboration repository is [S2P-AI-Labs/java_ai_coach](https://github.com/S2P-AI-Labs/java_ai_coach); this portfolio copy is [Vinitsarnaik/java_ai_coach](https://github.com/Vinitsarnaik/java_ai_coach).
+This is a standalone portfolio copy of a collaborative final-year project. The original collaboration repository is [S2P-AI-Labs/java_ai_coach](https://github.com/S2P-AI-Labs/java_ai_coach).
 
-## Features
+[🎥 Watch the project walkthrough](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4) · [Portfolio repository](https://github.com/Vinitsarnaik/java_ai_coach)
 
-- **Java tutoring chat:** Ask Java-related questions and receive structured explanations, code examples, key points, practice exercises, summaries, and follow-up suggestions.
-- **MCQ and quiz generation:** Ask the assistant to generate Java multiple-choice practice questions with answers and explanations.
-- **Interview preparation:** Request Java mock-interview questions with expected answer points and code examples where relevant.
-- **Learning plans:** Ask for a Java learning path or study plan through the chat.
-- **Voice interaction:** Use browser speech recognition for voice input where supported, and browser text-to-speech to listen to responses. A voice preference can be selected in the chat.
-- **Document-grounded answers:** Upload PDF study material to a chat space; the backend processes it for semantic retrieval to provide relevant context to questions.
-- **Streaming responses:** AI responses are streamed into the chat interface.
-- **Accounts and chat spaces:** Register, log in, and organize conversations into separate chat spaces.
-- **Conversation history and export:** Revisit saved conversations and download a conversation as a PDF.
+## ✨ Features
 
-MCQs, interview preparation, and learning plans are generated in response to chat prompts; they are not separate quiz, interview-session, or progress-tracking workflows in the UI.
+- **Java AI tutor:** Get structured explanations, Java examples, key points, practice exercises, summaries, and follow-up suggestions.
+- **MCQ practice:** Ask the assistant to create multiple-choice questions with answers and explanations.
+- **Interview preparation:** Request Java mock-interview questions with expected answer points and code examples.
+- **Learning plans:** Ask for a Java learning path or study plan.
+- **Voice interaction:** Speak questions in browsers that support speech recognition, and listen to answers with browser text-to-speech.
+- **Document-grounded chat:** Upload PDF study material to a chat space and retrieve relevant context for questions.
+- **Streaming answers:** See AI responses arrive in the chat as they are generated.
+- **Accounts and chat spaces:** Register, log in, organize topics, and return to saved conversations.
+- **PDF export:** Download a conversation from the chat interface.
 
-## Project walkthrough
+MCQs, interview preparation, and learning plans are generated in chat when requested. The project does not currently have separate quiz, interview-session, or learner-progress workflows.
 
-[Open or download the Java AI Coach walkthrough video (MP4)](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4).
+## 🎬 Project walkthrough
 
 The recording shows a sample prompt requesting a point-wise explanation of five Java principles with code. The assistant responds with definitions and Java examples of the SOLID principles. The chat screen also shows the conversation view and PDF download control.
 
-GitHub may not preview the 41.5 MB video in its repository file viewer. Use the direct link above to open or download it. This is a recording of the project, not a hosted live demo; live AI responses require the backend services and an active Mistral API quota.
+GitHub may not preview the 41.5 MB video in its repository viewer. Use the [direct video link](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4) to open or download it. This is a recording, not a hosted live demo; live AI responses require the backend services and an active Mistral API quota.
 
-## System architecture and AI workflow
+## 🏗️ How it works
 
 ```mermaid
 flowchart LR
@@ -44,34 +44,34 @@ flowchart LR
     API --> Mongo[(MongoDB)]
 ```
 
-1. A user sends a Java question by text or supported browser speech input.
-2. The FastAPI backend looks up relevant chunks from that chat space's Pinecone namespace when reference material is available.
+1. The user asks a Java question by text or supported browser speech input.
+2. The backend retrieves relevant content from that chat space's Pinecone namespace when reference material is available.
 3. Mistral generates a response using the question, recent question context, and retrieved document context.
-4. The backend streams the response to the React client and saves the completed exchange in MongoDB.
-5. The client can read the response aloud using browser text-to-speech.
+4. FastAPI streams the answer to the React client and saves the completed exchange in MongoDB.
+5. The client can read the answer aloud using browser text-to-speech.
 
 Uploaded reference documents are parsed and embedded with a Mistral embedding model before being stored in Pinecone.
 
-## Technology
+## 🛠️ Technology
 
 | Area | Technologies |
 | --- | --- |
 | Frontend | React, Vite, React Bootstrap, React Markdown, Sass |
-| Backend API | Python, FastAPI |
-| Data persistence | MongoDB |
+| Backend | Python, FastAPI |
+| Persistence | MongoDB |
 | Document retrieval | Pinecone, LangChain |
-| AI services | Mistral embeddings and chat models |
-| Voice features | Browser Web Speech APIs |
+| AI | Mistral embeddings and chat models |
+| Voice | Browser Web Speech APIs |
 
-## Run locally
+## 🚀 Run locally
 
 ### Prerequisites
 
 - Python 3.11
 - Node.js and npm
-- MongoDB, locally or through a hosted MongoDB service
-- A Pinecone account
-- A Mistral API key with available API quota or credits
+- MongoDB (local or hosted)
+- Pinecone account
+- Mistral API key with available API quota or credits
 
 ### 1. Clone the portfolio repository
 
@@ -80,9 +80,9 @@ git clone https://github.com/Vinitsarnaik/java_ai_coach.git
 cd java_ai_coach
 ```
 
-### 2. Configure the backend
+### 2. Set up the backend
 
-From the repository root, create a virtual environment and install the Python dependencies:
+From the repository root, create a virtual environment and install dependencies:
 
 ```powershell
 python -m venv .venv
@@ -98,7 +98,7 @@ source .venv/bin/activate
 cp .env.example .env
 ```
 
-Edit `.env` with your own MongoDB, Mistral, Pinecone, and JWT settings before starting the API.
+Update `.env` with your own MongoDB, Mistral, Pinecone, and JWT settings:
 
 | Variable | Purpose |
 | --- | --- |
@@ -111,21 +111,21 @@ Edit `.env` with your own MongoDB, Mistral, Pinecone, and JWT settings before st
 | `PINECONE_ENV` | Pinecone environment |
 | `PINECONE_INDEX` | Pinecone index name |
 | `PINECONE_TEXT_FIELD` | Metadata field used for document text |
-| `JWT_SECRET` | Private secret used to sign access tokens |
+| `JWT_SECRET` | Secret used to sign access tokens |
 | `JWT_ALGO` | JWT signing algorithm |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token expiry setting |
 
-Use a unique, strong value for `JWT_SECRET`. Keep `.env` private and never commit API keys, passwords, or other secrets. The Pinecone index dimension must match the embedding model's output dimension.
+Use a unique, strong `JWT_SECRET`. Keep `.env` private and never commit API keys, passwords, or other secrets. The Pinecone index dimension must match the embedding model's output dimension.
 
-Start the backend from the repository root:
+Start the API from the repository root:
 
 ```powershell
 uvicorn app:app --reload --port 9000
 ```
 
-FastAPI's interactive API documentation is available at [http://127.0.0.1:9000/docs](http://127.0.0.1:9000/docs).
+Open the FastAPI documentation at [http://127.0.0.1:9000/docs](http://127.0.0.1:9000/docs).
 
-### 3. Start the frontend
+### 3. Set up the frontend
 
 In a second terminal:
 
@@ -135,21 +135,9 @@ npm ci
 npm run dev
 ```
 
-Vite prints the local frontend URL when it starts (normally [http://localhost:5173](http://localhost:5173)).
+Vite prints the frontend URL when it starts (normally [http://localhost:5173](http://localhost:5173)).
 
-## Core modules
-
-| Module | Responsibility |
-| --- | --- |
-| Authentication | Registration, login, and JWT-based access |
-| Chat spaces | Create and manage Java learning conversations |
-| AI chat | Java-focused answers, streamed from the backend |
-| Voice interaction | Browser speech input and text-to-speech playback |
-| Document retrieval | Process reference files, create embeddings, and search with Pinecone |
-| Conversation history | Store and retrieve chat exchanges using MongoDB |
-| PDF export | Download a conversation from the chat interface |
-
-## Repository layout
+## 📁 Project structure
 
 ```text
 frontend/   React client and user interface
@@ -161,9 +149,9 @@ utils/      JWT, document processing, and shared helpers
 media/      Project walkthrough video
 ```
 
-## Validation
+## ✅ Validation
 
-The frontend includes:
+The frontend includes lint and production-build scripts:
 
 ```powershell
 cd frontend
@@ -173,31 +161,23 @@ npm run build
 
 There is currently no automated Python or frontend test suite in the repository.
 
-## Notes for a live demo
+## 🔮 Future ideas
 
-- Mistral API access is separate from using the Mistral chat website. If the API account has no quota or credits, embedding and chat requests can fail.
-- Voice input and playback depend on Web Speech API support and installed voices in the browser.
-- The recorded walkthrough demonstrates the interface and one example response; it does not guarantee that external AI services are currently available.
+These are possible future improvements, not currently implemented as dedicated application workflows:
 
-## Future enhancements
-
-The following are possible future improvements and are not currently implemented as dedicated application workflows:
-
-- A dedicated learning mode with guided progression.
-- User progress tracking and an analytics dashboard.
+- Guided learning mode and progress tracking.
 - Difficulty-based assessments with scoring.
-- More personalized coaching and learning recommendations.
+- More personalized recommendations and coaching.
+- Analytics dashboard.
 - Support for additional programming languages.
 
-## Collaboration and author
+## 👨‍💻 Author
 
-This portfolio repository presents a standalone copy of work developed collaboratively as a final-year project. The original collaboration repository is [S2P-AI-Labs/java_ai_coach](https://github.com/S2P-AI-Labs/java_ai_coach).
-
-- **Author:** Vinit Vishwajit Sarnaik
+- **Name:** Vinit Vishwajit Sarnaik
 - **Education:** Final-year BE project, Computer Science & Engineering
 - **Email:** [vinitsarnaik2502@gmail.com](mailto:vinitsarnaik2502@gmail.com)
 - **GitHub:** [Vinitsarnaik/java_ai_coach](https://github.com/Vinitsarnaik/java_ai_coach)
 
-## Before public deployment
+## 🔒 Deployment notes
 
-This repository is intended for portfolio presentation and local development. Before deploying it as a public service, review authentication and authorization, configure CORS for the intended origins, protect uploaded files, and use managed secrets with appropriately restricted database and vector-store credentials.
+This repository is intended for portfolio presentation and local development. Before deploying publicly, review authentication and authorization, configure CORS for the intended origins, protect uploaded files, and use managed secrets with appropriately restricted database and vector-store credentials.
