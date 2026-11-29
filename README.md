@@ -15,7 +15,9 @@ This is a standalone portfolio copy of a collaborative final-year project. The o
 
 ## Recorded project demo
 
-[Watch the 39-second Java AI Coach walkthrough](media/java-ai-coach-walkthrough.mp4).
+[Download or open the 39-second Java AI Coach walkthrough (MP4)](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4).
+
+GitHub may not preview the 41.5 MB file in its repository viewer. Use the direct link above to download or open the recording in a video player.
 
 The recording shows a sample prompt asking for a point-wise explanation of Java's five principles with code. The assistant presents an answer about the SOLID principles with definitions and Java code examples. The chat screen also shows the conversation view and its PDF download control.
 
