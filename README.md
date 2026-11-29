@@ -6,7 +6,7 @@ JavaAI Coach is an AI-powered learning platform for beginners and intermediate l
 
 This is a standalone portfolio copy of a collaborative final-year project. The original collaboration repository is [S2P-AI-Labs/java_ai_coach](https://github.com/S2P-AI-Labs/java_ai_coach).
 
-[🎥 Watch the project walkthrough](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4) · [Portfolio repository](https://github.com/Vinitsarnaik/java_ai_coach)
+[🎥 Watch the project walkthrough](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/vinit-sarnaik/media/java-ai-coach-walkthrough.mp4) · [Portfolio repository](https://github.com/Vinitsarnaik/java_ai_coach)
 
 ## ✨ Features
 
@@ -26,7 +26,7 @@ MCQs, interview preparation, and learning plans are generated in chat when reque
 
 The recording shows a sample prompt requesting a point-wise explanation of five Java principles with code. The assistant responds with definitions and Java examples of the SOLID principles. The chat screen also shows the conversation view and PDF download control.
 
-GitHub may not preview the 41.5 MB video in its repository viewer. Use the [direct video link](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/interview-copy/media/java-ai-coach-walkthrough.mp4) to open or download it. This is a recording, not a hosted live demo; live AI responses require the backend services and an active Mistral API quota.
+GitHub may not preview the 41.5 MB video in its repository viewer. Use the [direct video link](https://raw.githubusercontent.com/Vinitsarnaik/java_ai_coach/refs/heads/vinit-sarnaik/media/java-ai-coach-walkthrough.mp4) to open or download it. This is a recording, not a hosted live demo; live AI responses require the backend services and an active Mistral API quota.
 
 ## 🏗️ How it works
 
