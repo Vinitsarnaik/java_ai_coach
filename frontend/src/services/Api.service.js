@@ -1,5 +1,4 @@
 import AxiosClient from "./Axios.service.js";
-import qs from "qs";
 import { setVariable } from "../utils/localStorage.js";
 import { apiBaseUrl } from '../constants/constant.js';  
 import { getVariable } from '../utils/localStorage.js';
@@ -145,7 +144,7 @@ export const startConversation = async (payload, onChunk) => {
         }
       }
     } finally {
-      try { reader.releaseLock(); } catch (e) {}
+      reader.releaseLock();
     }
   } catch (error) {
     if (error.name === 'AbortError') {

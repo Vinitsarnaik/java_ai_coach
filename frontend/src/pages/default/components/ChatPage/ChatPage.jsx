@@ -121,7 +121,9 @@ const ChatPage = () => {
   useEffect(() => {
     try {
       localStorage.setItem("javaai_voice_pref", voicePreference);
-    } catch (_) {}
+    } catch (error) {
+      console.error("Failed to save voice preference:", error);
+    }
   }, [voicePreference]);
 
   /* -------------------- AUTO SCROLL -------------------- */
@@ -658,7 +660,7 @@ const ChatPage = () => {
       addBlankLine(sectionSpacing * 2);
 
       // Process messages
-      messages.forEach((msg, index) => {
+      messages.forEach((msg) => {
         if (yPos > pageHeight - 50) {
           pdf.addPage();
           yPos = margin;
@@ -731,7 +733,7 @@ const ChatPage = () => {
                 .replace(/\*\*(.+?)\*\*/g, "$1") // Bold
                 .replace(/\*(.+?)\*/g, "$1") // Italic
                 .replace(/#{1,6}\s(.+)/g, "$1") // Headers
-                .replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1") // Links
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // Links
                 .trim();
               
               if (cleanText) {
@@ -921,7 +923,7 @@ const ChatPage = () => {
                             }
                             return <pre {...props}>{children}</pre>;
                           },
-                          code: ({ node, inline, className, children, ...props }) => {
+                          code: ({ inline, className, children, ...props }) => {
                             if (inline) {
                               return (
                                 <code className={className} {...props}>

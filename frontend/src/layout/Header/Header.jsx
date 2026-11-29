@@ -17,7 +17,7 @@ const Header = () => {
   try {
     const user = JSON.parse(localStorage.getItem("user"));
     email = user?.email || "";
-  } catch (e) {
+  } catch {
     email = "";
   }
 

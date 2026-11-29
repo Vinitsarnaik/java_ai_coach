@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import { Button, Table, Pagination } from "react-bootstrap";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ApiService from "../../../../services/Api.service";
@@ -30,21 +30,21 @@ const PdfManager = () => {
   const [deletetionItem, setdeletetionItem] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    fetchAllFiles();
-  }, []);
-
   /**
    * Fetch all uploaded files for the current chatbot
    */
-  const fetchAllFiles = async () => {
+  const fetchAllFiles = useCallback(async () => {
     let { data, error } = await ApiService.getAllFiles(searchParams.get("id"));
     if (error) {
       toast.error(error.response.data.message);
       return;
     }
     if (data) setFiles(data.result);
-  };
+  }, [searchParams]);
+
+  useEffect(() => {
+    fetchAllFiles();
+  }, [fetchAllFiles]);
 
   /**
    * Handle file input change
