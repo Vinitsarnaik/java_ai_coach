@@ -13,6 +13,14 @@ This is a standalone portfolio copy of a collaborative final-year project. The o
 - Save and revisit conversation history.
 - Listen to responses with browser text-to-speech and export conversations as PDFs.
 
+## Recorded project demo
+
+[Watch the 39-second Java AI Coach walkthrough](media/java-ai-coach-walkthrough.mp4).
+
+The recording shows a sample prompt asking for a point-wise explanation of Java's five principles with code. The assistant presents an answer about the SOLID principles with definitions and Java code examples. The chat screen also shows the conversation view and its PDF download control.
+
+This is a recorded example of the interface and output, not a hosted live demo. Live AI responses require the backend services and an active Mistral API quota.
+
 ## Technology
 
 - **Frontend:** React, Vite, React Bootstrap, Sass
