@@ -4,23 +4,22 @@ import os
 import json
 from fastapi import HTTPException, status
 from datetime import datetime, timedelta
-from bson import ObjectId,json_util
+from bson import ObjectId, json_util
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from utils.success import un_authorized
 
 
-
-class JwtHandler():
+class JwtHandler:
       
-      @staticmethod
-      def encode(data: dict, expires_delta: Optional[timedelta] = None):
+    @staticmethod
+    def encode(data: dict, expires_delta: Optional[timedelta] = None):
         to_encode = data.copy()
 
-        # Fetch the expiration time from the environment and convert it to an integer
-        expiration_minutes = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")  # Default to 30 minutes
+        # Fetch expiration time from environment and convert it to an integer
+        expiration_minutes = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
         try:
-            expiration_minutes = int(expiration_minutes)  # Convert string to integer
+            expiration_minutes = int(expiration_minutes)
         except ValueError:
             raise ValueError(f"Invalid value for ACCESS_TOKEN_EXPIRE_MINUTES: {expiration_minutes}")
         
@@ -29,79 +28,64 @@ class JwtHandler():
             expire = datetime.utcnow() + expires_delta
             to_encode.update({"exp": expire})
             
-        # else:
-        #     expire = datetime.utcnow() + timedelta(minutes=expiration_minutes)
-
-
-        # Encode the JWT token
+        # Encode JWT token
         encoded_jwt = jwt.encode(to_encode, os.getenv('JWT_SECRET'), algorithm=os.getenv('JWT_ALGO'))
         return encoded_jwt
-            # return  jwt.encode(json.loads(json_util.dumps({'_id':id})),os.getenv('JWT_SECRET'),os.getenv('JWT_ALGO'))
       
-      @staticmethod
-      def decode(token): 
-            try:
-                # Decode the token and check if it's valid
-                payload = jwt.decode(token, os.getenv('JWT_SECRET'), algorithms=[os.getenv('JWT_ALGO')])
-                # You can also manually check if the expiration time is in the future
-            #     if datetime.utcfromtimestamp(payload["exp"]) < datetime.utcnow():
-            #         return JSONResponse(
-            #     status_code=status.HTTP_401_UNAUTHORIZED,
-            #     content={"message":"Token is Expired"},
-            # )
-                return payload
-            except jwt.ExpiredSignatureError:
-                # Token is expired
-                return {"message":"Token is Expired"}
-            #     return JSONResponse(
-            #     status_code=status.HTTP_401_UNAUTHORIZED,
-            #     content={"message":"Token is Expired"},
-            # )
-            except jwt.PyJWTError:
-                # Token is invalid in any other way
-                return {"message":"Invalid Token"}
-
-            #     return JSONResponse(
-            #     status_code=status.HTTP_401_UNAUTHORIZED,
-            #     content={"message":"Invalid Token"},
-            # )
-        #   return jwt.decode(token, key=os.getenv('JWT_SECRET'), algorithms=os.getenv('JWT_ALGO'))
-
+    @staticmethod
+    def decode(token): 
+        try:
+            # Decode token and check if it's valid
+            payload = jwt.decode(token, os.getenv('JWT_SECRET'), algorithms=[os.getenv('JWT_ALGO')])
+            return payload
+        except jwt.ExpiredSignatureError:
+            # Token is expired
+            return {"message": "Token is Expired"}
+        except jwt.PyJWTError:
+            # Token is invalid in any other way
+            return {"message": "Invalid Token"}
+        except Exception as e:
+            # Handle any other JWT errors
+            return {"message": f"Token error: {str(e)}"}
          
 
-
+         
 class JwtMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, exempt_routes=None):
         super().__init__(app)
         self.exempt_routes = exempt_routes or [] 
 
     async def dispatch(self, request, call_next):
-      
-        print(request.url.path)
-
+        
+        print(f"Request path: {request.url.path}")
+        print(f"Request method: {request.method}")
+        
         if request.method == "OPTIONS":
             return await call_next(request)
         if request.url.path in self.exempt_routes:
             return await call_next(request)
+            
         auth_header = request.headers.get("authorization") 
-        # print("auth_header--",request.headers)
+        print(f"Auth header: {auth_header}")
+        
         if not auth_header:
+            print("No authorization header found")
             return JSONResponse(
-                content={"message":"Authorization token is missing"},
+                content={"message": "Authorization token is missing"},
                 status_code=status.HTTP_401_UNAUTHORIZED,
             )
         
-     
-            
         token = auth_header.split(" ")[1] if auth_header.startswith("Bearer ") else auth_header
-        decoded_token = JwtHandler.decode(token)
-        if "message" in decoded_token:
-            print('decoded_token', decoded_token["message"])
-            # return JSONResponse(content={"message": decoded_token['message']},
-            #                      status_code=status.HTTP_401_UNAUTHORIZED)
-
-            return un_authorized(f"{decoded_token['message']}")
+        print(f"Token extracted: {token}")
         
-    
-        request.state.user = decoded_token  # Attach decoded token to request
-        return await call_next(request)         
+        decoded_token = JwtHandler.decode(token)
+        print(f"Decoded token: {decoded_token}")
+        
+        if "message" in decoded_token:
+            print(f"Token error: {decoded_token['message']}")
+            return JSONResponse(content={"message": decoded_token['message']},
+                              status_code=status.HTTP_401_UNAUTHORIZED)
+        
+        print(f"Setting user in request state: {decoded_token}")
+        request.state.user = decoded_token
+        return await call_next(request)

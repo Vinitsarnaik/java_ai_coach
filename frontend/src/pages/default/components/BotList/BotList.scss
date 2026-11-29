@@ -303,6 +303,62 @@
   background: linear-gradient(135deg, #22c55e, #16a34a);
 }
 
+/* ===== Dark Mode Overrides ===== */
+body.dark-mode .dashboard-bg {
+  background: linear-gradient(135deg, #0b1220, #0b1220);
+}
+
+/* Keep cards light in dark mode */
+body.dark-mode .bot-table-card {
+  background: #ffffff;
+  box-shadow: 0 35px 70px rgba(0, 0, 0, 0.12);
+  color: #111827;
+}
+
+body.dark-mode .bot-table thead th {
+  color: #374151;
+}
+
+body.dark-mode .bot-table tbody tr {
+  background: #f9fafb;
+  box-shadow: none;
+}
+
+/* Keep action buttons same styles as light */
+body.dark-mode .action-buttons .btn-outline-success {
+  border-color: #4ade80;
+  color: #22c55e;
+}
+
+body.dark-mode .action-buttons .btn-outline-primary {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+body.dark-mode .action-buttons .btn-outline-danger {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+body.dark-mode .btn-cancel {
+  background: #ffffff;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+/* Keep create button colorful */
+body.dark-mode .create-bot-main-btn {
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+  color: #fff;
+}
+
+/* Keep modal card light */
+body.dark-mode .modal-card {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+}
+
 /* ========== RESPONSIVE STYLES ========== */
 @media (max-width: 1024px) {
   .dashboard-content {

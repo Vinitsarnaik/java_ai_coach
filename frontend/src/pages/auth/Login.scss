@@ -440,3 +440,97 @@
     font-size: 12px;
   }
 }
+
+/* ===== Dark Mode Overrides ===== */
+body.dark-mode .login-page {
+  background: #0b1220;
+  color: #e5e7eb;
+}
+
+body.dark-mode .login-header {
+  background: #0f172a;
+  border-bottom-color: #1f2937;
+}
+
+body.dark-mode .nav-link {
+  color: #94a3b8;
+}
+
+body.dark-mode .nav-link:hover,
+body.dark-mode .nav-link.active {
+  color: #86efac;
+}
+
+body.dark-mode .nav-btn {
+  background: #052e1a;
+  color: #86efac;
+}
+
+body.dark-mode .auth-card {
+  background: #0f172a;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .subtitle {
+  color: #94a3b8;
+}
+
+body.dark-mode .auth-card input {
+  background: #0b1220;
+  border-color: #1f2a44;
+  color: #e5e7eb;
+}
+
+body.dark-mode .footer-text {
+  color: #94a3b8;
+}
+
+body.dark-mode .login-footer {
+  background: #0f172a;
+  border-top-color: #1f2937;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.auth-card .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  transform: translateY(-50%);
+  background: transparent;
+  color: #6b7280;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.auth-card .password-toggle:hover:not(:disabled) {
+  transform: translateY(-50%);
+  background: #f3f4f6;
+  box-shadow: none;
+}
+
+.password-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+body.dark-mode .auth-card .password-toggle {
+  color: #94a3b8;
+}
+
+body.dark-mode .auth-card .password-toggle:hover:not(:disabled) {
+  background: #1f2937;
+}

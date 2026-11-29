@@ -656,6 +656,196 @@
   vertical-align: baseline;
 }
 
+/* Voice selector styles */
+.voice-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.voice-select-label {
+  font-size: 13px;
+  color: #374151;
+}
+
+.voice-select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-size: 14px;
+}
+
+/* ===== Dark Mode Overrides ===== */
+body.dark-mode .chat-page {
+  background: linear-gradient(135deg, #121212, #121212);
+}
+
+body.dark-mode .chat-blob {
+  opacity: 0.12;
+}
+
+body.dark-mode .bot-identity p {
+  color: #e5e7eb;
+}
+
+body.dark-mode .bot-identity h5 {
+  color: #ffffff;
+}
+
+/* Voice selector on dark background */
+body.dark-mode .voice-select-wrap {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .voice-select-label {
+  color: #cbd5e1;
+}
+
+body.dark-mode .voice-select {
+  color: #e5e7eb;
+}
+
+/* Keep robot icon original look in dark mode */
+body.dark-mode .bot-identity .bot-icon {
+  color: #86efac; /* soft brand green that reads well on dark */
+}
+
+/* IMG vs SVG handling */
+body.dark-mode .bot-identity .bot-icon img {
+  /* make black assets readable on dark bg without altering colored ones too much */
+  filter: invert(1) brightness(1.1) contrast(0.95) saturate(1.05);
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+body.dark-mode .bot-identity .bot-icon svg {
+  filter: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+/* If the icon is inline SVG with hardcoded colors, override them */
+body.dark-mode .bot-identity .bot-icon svg,
+body.dark-mode .bot-identity .bot-icon svg * {
+  fill: #86efac !important;
+  stroke: #86efac !important;
+}
+
+/* Ensure PNG robot avatar is visible on dark backgrounds */
+body.dark-mode .bot-avatar img {
+  filter: invert(1) brightness(1.1) contrast(0.95) saturate(1.05);
+}
+
+/* In dark mode, keep bot bubble as light card for contrast */
+body.dark-mode .chat-row.bot .chat-bubble {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  border: none;
+}
+
+/* Tone down user bubble saturation slightly in dark */
+body.dark-mode .chat-row.user .chat-bubble {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  color: #ffffff;
+}
+
+/* Keep input bar as light card */
+body.dark-mode .chat-input-bar {
+  background: #ffffff;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+  border: none;
+}
+
+body.dark-mode .chat-input-bar input {
+  background: transparent;
+  color: inherit;
+}
+
+body.dark-mode .chat-input-bar input::placeholder {
+  color: inherit;
+}
+
+body.dark-mode .back-btn {
+  background: #ffffff;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+body.dark-mode .back-btn:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: black;
+}
+
+/* Keep action buttons vibrant in dark mode */
+body.dark-mode .download-btn {
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+  color: #ffffff;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35);
+}
+
+body.dark-mode .download-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.45);
+}
+
+body.dark-mode .stop-generation-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+}
+
+body.dark-mode .stop-generation-btn:hover {
+  box-shadow: 0 10px 22px rgba(239, 68, 68, 0.45);
+}
+
+body.dark-mode .markdown .section-header {
+  color: #111827;
+}
+
+body.dark-mode .markdown :not(pre) > code {
+  background: #f1f5f9;
+  color: #e11d48;
+}
+
+/* Dark mode markdown readability */
+body.dark-mode .markdown {
+  color: inherit;
+}
+
+body.dark-mode .markdown p,
+body.dark-mode .markdown .markdown-paragraph {
+  color: inherit;
+}
+
+body.dark-mode .markdown .definition-header + p {
+  color: #374151;
+}
+
+body.dark-mode .markdown .key-point-item {
+  color: #374151;
+}
+
+body.dark-mode .markdown .key-point-item::before {
+  color: #6b7280;
+}
+
+body.dark-mode .markdown a {
+  color: #3b82f6;
+}
+
+body.dark-mode .markdown hr {
+  background: #e5e7eb;
+}
+
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }

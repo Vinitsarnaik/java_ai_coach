@@ -100,6 +100,10 @@ const ChatPage = () => {
   const [loading, setLoading] = useState(false);
   const [streamingResponse, setStreamingResponse] = useState(""); // Buffer for streaming response
   const [isStreaming, setIsStreaming] = useState(false);
+  // Voice preference: 'female' | 'male'
+  const [voicePreference, setVoicePreference] = useState(() => {
+    return localStorage.getItem("javaai_voice_pref") || "female";
+  });
 
   const chatEndRef = useRef(null);
 
@@ -112,6 +116,13 @@ const ChatPage = () => {
   const isInitialMountRef = useRef(true);
   const responseBufferRef = useRef("");
   const abortControllerRef = useRef(null);
+
+  // Persist voice preference
+  useEffect(() => {
+    try {
+      localStorage.setItem("javaai_voice_pref", voicePreference);
+    } catch (_) {}
+  }, [voicePreference]);
 
   /* -------------------- AUTO SCROLL -------------------- */
   useEffect(() => {
@@ -342,22 +353,12 @@ const ChatPage = () => {
 
     // Auto-send when recognition ends (user stops speaking)
     recognition.onend = () => {
+      // Stop listening; do NOT auto-send. User must click Send.
       setIsListening(false);
-      // Auto-send the final transcript if it exists
       if (transcriptText.trim()) {
         setInput(transcriptText);
-        // Use the transcript directly in handleSend
-        setTimeout(() => {
-          const fakeEvent = { preventDefault: () => {} };
-          handleSend(fakeEvent, transcriptText);
-        }, 150);
       } else if (interimText.trim()) {
-        // Fallback to interim if no final result
         setInput(interimText);
-        setTimeout(() => {
-          const fakeEvent = { preventDefault: () => {} };
-          handleSend(fakeEvent, interimText);
-        }, 150);
       }
     };
 
@@ -412,28 +413,38 @@ const ChatPage = () => {
   const getBestVoice = useCallback(() => {
     const synth = window.speechSynthesis;
     const voices = synth.getVoices();
-    
-    // Prefer natural, human-like voices
-    const preferredVoices = [
+    // Preferred lists by gender
+    const femalePreferred = [
       "Google UK English Female",
-      "Google UK English Male",
       "Microsoft Zira - English (United States)",
-      "Microsoft David - English (United States)",
       "Samantha",
+      "Google US English",
+    ];
+    const malePreferred = [
+      "Google UK English Male",
+      "Microsoft David - English (United States)",
       "Alex",
       "Google US English",
     ];
-    
-    // Try to find a preferred voice
-    for (const preferred of preferredVoices) {
-      const voice = voices.find(v => v.name.includes(preferred));
+
+    const list = voicePreference === "male" ? malePreferred : femalePreferred;
+
+    // Try preferred list first
+    for (const preferred of list) {
+      const voice = voices.find((v) => v.name.includes(preferred));
       if (voice) return voice;
     }
-    
+
+    // Heuristic by gender keywords in name
+    const genderMatch = voices.find((v) =>
+      voicePreference === "male" ? /male/i.test(v.name) : /female/i.test(v.name)
+    );
+    if (genderMatch) return genderMatch;
+
     // Fallback to first English voice
-    const englishVoice = voices.find(v => v.lang.startsWith("en"));
+    const englishVoice = voices.find((v) => v.lang && v.lang.startsWith("en"));
     return englishVoice || voices[0] || null;
-  }, []);
+  }, [voicePreference]);
 
   /* -------------------- TEXT TO SPEECH WITH NATURAL PAUSES -------------------- */
   useEffect(() => {
@@ -777,7 +788,18 @@ const ChatPage = () => {
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: "10px" }}>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            <div className="voice-select-wrap" title="Select TTS voice">
+              <span className="voice-select-label">🎙️ Voice</span>
+              <select
+                className="voice-select"
+                value={voicePreference}
+                onChange={(e) => setVoicePreference(e.target.value)}
+              >
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
             <Button
               variant="outline-secondary"
               className="download-btn"

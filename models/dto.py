@@ -39,7 +39,7 @@ class UserRegister(BaseModel):
     email:str  
     password:str  
     name:str  
-    phone_number:str     
+    phone_number:int     
     company_name:str   
        
 class UpdateUser(BaseModel):  

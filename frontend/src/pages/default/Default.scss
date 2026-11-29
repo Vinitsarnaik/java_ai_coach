@@ -31,6 +31,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ===== Dark Mode Overrides ===== */
+body.dark-mode {
+  color: #e5e7eb;
+  background-color: #0b1220;
+}
+
 /* Headings – subtle but premium */
 h1,
 h2,

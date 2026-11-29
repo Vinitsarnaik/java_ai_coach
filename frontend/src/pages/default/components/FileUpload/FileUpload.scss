@@ -276,3 +276,44 @@
     font-size: 14px;
   }
 }
+
+/* ===== Dark Mode Overrides ===== */
+body.dark-mode .container-fluid {
+  background: linear-gradient(135deg, #0b1220 0%, #0b1220 100%);
+}
+
+body.dark-mode .file-upload-page {
+  color: #e5e7eb;
+}
+
+body.dark-mode .upload-card {
+  background: rgba(2, 6, 23, 0.9);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .upload-box:hover {
+  background: #0f172a;
+}
+
+body.dark-mode .upload-content p {
+  color: #cbd5e1;
+}
+
+body.dark-mode .files-card {
+  background: #0f172a;
+  color: #e5e7eb;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .files-card h5 {
+  color: #e5e7eb;
+}
+
+body.dark-mode .files-table th {
+  background: #052e1a;
+  color: #bbf7d0;
+}
+
+body.dark-mode .empty-text {
+  color: #94a3b8;
+}

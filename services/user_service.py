@@ -5,7 +5,9 @@ from models.schemas import User
 from utils.success import result,success,error
 from bson import ObjectId
 import bcrypt
+import logging
 
+logger = logging.getLogger(__name__)
 
 class UserQueries:
 
@@ -13,16 +15,23 @@ class UserQueries:
          pass
 
     async def register_user(self,user):  
-        existing = User.objects(email=user.email).first()
-        if existing:
-             return error('User already exist')
-        user_dict = user.dict()
-        # Convert phone_number from string to int for database
-        if 'phone_number' in user_dict and isinstance(user_dict['phone_number'], str):
-            user_dict['phone_number'] = int(user_dict['phone_number'])
-        userData = User(**user_dict)      
-        userData.save()
-        return success("User registered successfully!")
+        try:
+            logger.info(f"Attempting to register user: {user.email}")
+            existing = User.objects(email=user.email).first()
+            if existing:
+                 logger.warning(f"User already exists: {user.email}")
+                 return error('User already exist')
+            
+            user_dict = user.dict()
+            logger.info(f"User data to save: {user_dict}")
+            
+            userData = User(**user_dict)      
+            userData.save()
+            logger.info(f"User saved successfully: {userData.email}")
+            return success("User registered successfully!")
+        except Exception as e:
+            logger.error(f"Error in register_user: {str(e)}")
+            return error(f"Registration failed: {str(e)}")
 
     async def get_all_users(self):
        items = User.objects()
@@ -53,7 +62,7 @@ class UserQueries:
         user = User.objects(id = ObjectId(id)).first()
         if not user:
              return error('User Not Found')
-        return result(user.to_mongo().to_mongo().to_dict()())
+        return result(user.to_mongo().to_dict())
 
     async def getUserByRole(self,role:str):
          items = User.objects(role=role)
@@ -66,7 +75,7 @@ class UserQueries:
           
           item.update(**data.dict())
           item.reload()
-          return result(item.to_mongo().to_mongo().to_dict()())
+          return result(item.to_mongo().to_dict())
 
   
         
